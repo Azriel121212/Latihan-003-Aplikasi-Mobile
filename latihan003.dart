@@ -3,7 +3,14 @@
 //contohnya misal parkir baru 65 menit tapi nanti diitung 2 jam
 
 int hitungDurasiJam(int menit) {
-  if (menit <= 0) {
+  if (menit < 0) {
+    throw ArgumentError.value(
+      menit,
+      'menit',
+      'Menit tidak boleh negatif',
+    );
+  }
+  if (menit == 0) {
     return 0;
   }
   
@@ -20,30 +27,65 @@ int hitungDurasiJam(int menit) {
 // BR-01:kalo Member bulanan gratis
 // BR-02:kalo Non-member tarif progresif contohnya: Jam pertama 5000 nah selanjutnya 2000 begitupun seterusnya
 int hitungTarifParkir(String jenisMember, int durasiJam) {
-  if (jenisMember == "member") {
+  if (durasiJam < 0) {
+    throw ArgumentError.value(
+      durasiJam,
+      'durasiJam',
+      'Durasi jam tidak boleh negatif',
+    );
+  }
+
+  String jenis = jenisMember.trim().toLowerCase();
+  if (jenis == "member") {
     return 0;
-  } else if (jenisMember == "non-member") {
-    if (durasiJam <= 0) {
+  } else if (jenis == "non-member") {
+    if (durasiJam == 0) {
       return 0;
     }
     return 5000 + ((durasiJam - 1) * 2000); //nah disini hitung jam pertama adalah 5k dan seterusnya 2k,pada bagian durasiJam - 1 sengaja ditambahkan karena biar tarifnya 5k pada jam pertama,kalo gk ada bisa jadi 7k pada jam pertama soalnya 5k + 1 x 2k
   }
-  
-  return 0;
+
+  throw ArgumentError.value(
+    jenisMember,
+    'jenisMember',
+    'Jenis member harus member atau non-member',
+  );
 }
 
 // BR-04
 // Tiket hilang denda Rp20.000
 int hitungDenda(String statusTiket) {
-  if (statusTiket == "hilang") {
+  String status = statusTiket.trim().toLowerCase();
+  if (status == "hilang") {
     return 20000;
   }
-  return 0;
+  if (status == "ada") {
+    return 0;
+  }
+  throw ArgumentError.value(
+    statusTiket,
+    'statusTiket',
+    'Status tiket harus ada atau hilang',
+  );
 }
 
 // BR-05
 // Denda tiket hilang ditambahkan ke total akhir pembayaran
 int hitungTotalBayar(int tarif, int denda) {
+  if (tarif < 0) {
+    throw ArgumentError.value(
+      tarif,
+      'tarif',
+      'Tarif tidak boleh negatif',
+    );
+  }
+  if (denda < 0) {
+    throw ArgumentError.value(
+      denda,
+      'denda',
+      'Denda tidak boleh negatif',
+    );
+  }
   return tarif + denda;
 }
 
@@ -63,7 +105,7 @@ void main() {
   print("Status: Member");
   print("Durasi: 120 menit");
   print("Tiket: Ada");
-  print("Total Bayar: Rp$total");
+  print("Total Bayar: ${formatRupiah(total)}");
   print("");
 
 
@@ -78,7 +120,7 @@ void main() {
   print("Status: Non-Member");
   print("Durasi: 45 menit");
   print("Tiket: Ada");
-  print("Total Bayar: Rp$total");
+  print("Total Bayar: ${formatRupiah(total)}");
   print("");
   
   // Case 3
@@ -92,7 +134,7 @@ void main() {
   print("Status: Non-Member");
   print("Durasi: 180 menit");
   print("Tiket: Ada");
-  print("Total Bayar: Rp$total");
+  print("Total Bayar: ${formatRupiah(total)}");
   print("");
 
   // Case 4
@@ -106,7 +148,7 @@ void main() {
   print("Status: Member");
   print("Durasi: 60 menit");
   print("Tiket: Hilang");
-  print("Total Bayar: Rp$total");
+  print("Total Bayar: ${formatRupiah(total)}");
   print("");
 
   // Case 5
@@ -120,5 +162,15 @@ void main() {
   print("Status: Non-Member");
   print("Durasi: 60 menit");
   print("Tiket: Hilang");
-  print("Total Bayar: Rp$total");
+  print("Total Bayar: ${formatRupiah(total)}");
+}
+
+String formatRupiah(int nilai) {
+  String angka = nilai.toString();
+  String hasil = '';
+  while (angka.length > 3) {
+    hasil = '.${angka.substring(angka.length - 3)}$hasil';
+    angka = angka.substring(0, angka.length - 3);
+  }
+  return 'Rp$angka$hasil';
 }
